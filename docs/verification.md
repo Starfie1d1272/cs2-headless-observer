@@ -13,6 +13,8 @@ cargo test
 cargo build --release
 ```
 
+PR 与主分支 CI 还用 `cargo audit` 检查 `rust/Cargo.lock` 中的 RustSec 漏洞。
+
 测试覆盖：
 - **9 个单元测试**：线格式编解码与可靠序（`wire::channel`）、合成通道全量回放与 `weapon_fire` 身份投影（`parser::core`）、ICE 密码加密与内存零化（`native::password`）。
 - **集成测试**（`rust/tests/mock_port.rs` 与 `rust/tests/managed_cli.rs`）：基于 `MockPort` 覆盖完整 E2E 生命周期（Auth3 → Signon → FULL → ACK=100 → 事件输出 → ID 51/Signon 世界重置 → 实体恢复 → 1038 排空）、Auth2 握手、`stdin` EOF 停止、首次连接超时快速失败 vs 断线重连、`HealthV3`/`ReportV3` 契约及 CLI 边界退出码。

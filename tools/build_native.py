@@ -71,12 +71,16 @@ def main():
         executable = shutil.which(tool, path=env.get("PATH"))
         if not executable:
             raise RuntimeError("MSVC x64 toolchain is required")
-        return subprocess.check_output(
-            [executable, *map(str, arguments)],
-            cwd=out,
-            env=env,
-            stderr=subprocess.STDOUT,
-        )
+        try:
+            return subprocess.check_output(
+                [executable, *map(str, arguments)],
+                cwd=out,
+                env=env,
+                stderr=subprocess.STDOUT,
+            )
+        except subprocess.CalledProcessError as error:
+            output = error.output.decode(errors="replace")
+            raise SystemExit(f"{tool} failed (exit {error.returncode}):\n{output}") from error
 
     (out / "import-library.log").write_bytes(
         run(
@@ -133,7 +137,10 @@ def main():
         "observer_accept_server_auth2",
         "observer_remote_end_reason",
     ]
-    assert all(name.encode() in exports for name in required), "Missing ABI export"
+    exported_names = set(exports.split())
+    missing = [name for name in required if name.encode() not in exported_names]
+    if missing:
+        raise SystemExit(f"Missing ABI exports: {', '.join(missing)}")
     print(
         json.dumps(
             {
