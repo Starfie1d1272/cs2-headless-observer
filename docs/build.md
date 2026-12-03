@@ -1,6 +1,6 @@
 # 从源码构建
 
-准备 Git、Rust 工具链（`stable`，含 `rustfmt` 与 `clippy`）以及 Python 3.11+（用于调用原生桥编译脚本）。Windows 原生桥使用 Visual Studio x64 C++ 工具链。
+准备 Git、Rust 1.100.1（由 `rust-toolchain.toml` 固定，含 `rustfmt` 与 `clippy`）以及 Python 3.15（用于调用原生桥编译脚本）。Windows 原生桥使用 Visual Studio x64 C++ 工具链。
 
 ## Rust 主程序
 
@@ -30,6 +30,6 @@ python tools/build_native.py --sdk <sdk-root> --output work/native
 
 Windows 发行包由 `cs2-headless-observer.exe`、`cs2_observer.dll`、`manifest.json`（`cs2-headless-observer-package/6`）、`examples/`、`schemas/` 与 `licenses/` 组成，无内置 Python/Node 运行时或 `source/project/` 冗余副本；对应源码通过 GitHub Release tag 与官方源码归档提供。
 
-自动化组装与自检定义在 [`.github/workflows/observer-research.yml`](../.github/workflows/observer-research.yml) 中，包含 Rust Release 构建、原生桥编译、`replay` 合成通道自检与产物哈希清单生成。
+自动化组装与自检定义在 [`.github/workflows/observer-research.yml`](../.github/workflows/observer-research.yml) 中，在 PR 中验证同一套组装流程，包含 Rust Release 构建、原生桥编译、`replay` 合成通道自检与产物哈希清单生成。
 
 原生桥编译引用外部 SDK 头文件，运行时使用本机 CS2 提供的 `steam_api64.dll`。发行材料按[第三方来源](../THIRD_PARTY_NOTICES.md)保留许可与声明。
