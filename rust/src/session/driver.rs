@@ -210,7 +210,18 @@ pub struct ObserverDriver<P: ObserverPort> {
     pub max_sdk_age_us: Option<i64>,
     pub window_decode_us: u64,
     pub window_max_decode_us: Option<u64>,
+    pub session_decode_us: u64,
+    pub session_decode_max_us: u64,
     pub emitted: Vec<DriverEmit>,
+}
+
+fn accumulate_session_decode(
+    session_decode_us: &mut u64,
+    session_decode_max_us: &mut u64,
+    elapsed_us: u64,
+) {
+    *session_decode_us = session_decode_us.saturating_add(elapsed_us);
+    *session_decode_max_us = (*session_decode_max_us).max(elapsed_us);
 }
 
 impl<P: ObserverPort> ObserverDriver<P> {
@@ -261,6 +272,8 @@ impl<P: ObserverPort> ObserverDriver<P> {
             max_sdk_age_us: None,
             window_decode_us: 0,
             window_max_decode_us: None,
+            session_decode_us: 0,
+            session_decode_max_us: 0,
             emitted: Vec::new(),
         })
     }
@@ -646,6 +659,11 @@ impl<P: ObserverPort> ObserverDriver<P> {
                     self.window_max_decode_us
                         .map_or(elapsed_us, |m| m.max(elapsed_us)),
                 );
+                accumulate_session_decode(
+                    &mut self.session_decode_us,
+                    &mut self.session_decode_max_us,
+                    elapsed_us,
+                );
                 if msg.message_id == 40 {
                     if let Some(ref srv) = self.core.server {
                         self.signon.server_info(srv.server_count)?;
@@ -924,5 +942,23 @@ impl<P: ObserverPort> ObserverDriver<P> {
         self.last_feedback_ms = now_ms;
         self.world_sync.last_receipt_ms = now_ms;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::accumulate_session_decode;
+
+    #[test]
+    fn session_decode_stats_accumulate_total_and_peak() {
+        let mut total_us = 0;
+        let mut max_us = 0;
+
+        for elapsed_us in [12, 7, 20] {
+            accumulate_session_decode(&mut total_us, &mut max_us, elapsed_us);
+        }
+
+        assert_eq!(total_us, 39);
+        assert_eq!(max_us, 20);
     }
 }

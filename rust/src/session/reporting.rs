@@ -81,6 +81,8 @@ pub struct ReportV3 {
     pub world: u64,
     pub last_output_sequence: u64,
     pub reconnects: u64,
+    pub session_decode_us: u64,
+    pub session_decode_max_us: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native_boot_code: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -1,0 +1,44 @@
+{
+  "provenance": "WHOLLY_SYNTHETIC_PLAYER_IDENTITY_EXAMPLE",
+  "records": [
+    {
+      "kind": "session-start",
+      "protocol": 3,
+      "channel": 1,
+      "world": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "event",
+      "name": "weapon_fire",
+      "channel": 1,
+      "world": 1,
+      "sequence": 2,
+      "eventTick": 100,
+      "committedTick": 100,
+      "tickInterval": 0.015625,
+      "map": "de_test",
+      "warmup": null,
+      "round": null,
+      "residenceUs": null,
+      "fields": {
+        "userid": 42,
+        "weapon": "ak47",
+        "silenced": false
+      },
+      "players": {
+        "userid": {
+          "domain": "player-controller-slot",
+          "slot": 0,
+          "steamId": "76561198000000123",
+          "userId": 42,
+          "controller": {
+            "index": 1,
+            "serial": 1
+          },
+          "name": "Example Player"
+        }
+      }
+    }
+  ]
+}

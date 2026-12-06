@@ -611,6 +611,8 @@ fn test_health_and_report_v3_contract() {
         world: 1,
         last_output_sequence: 10,
         reconnects: 0,
+        session_decode_us: 62,
+        session_decode_max_us: 42,
         native_boot_code: None,
         steam_init_result: None,
         phase: Some("closed".into()),
@@ -621,11 +623,54 @@ fn test_health_and_report_v3_contract() {
     let r_json = serde_json::to_value(&r).unwrap();
     assert_eq!(r_json["schema"], "cs2-observer-report/3");
     assert_eq!(r_json["outcome"], "closed");
+    assert_eq!(r_json["sessionDecodeUs"], 62);
+    assert_eq!(r_json["sessionDecodeMaxUs"], 42);
     assert!(r_json.get("source").is_none());
     assert!(r_json.get("cleanupCompleted").is_none());
     assert!(r_json.get("reportWritten").is_none());
     assert!(r_json.get("nativeBootCode").is_none());
     assert!(r_json.get("steamInitResult").is_none());
+}
+
+#[test]
+fn test_terminal_report_keeps_session_decode_stats_when_last_window_is_empty() {
+    let report = ReportV3 {
+        schema: "cs2-observer-report/3",
+        outcome: "stopped",
+        reason: "owner-stopped".into(),
+        channel: 1,
+        world: 1,
+        last_output_sequence: 2,
+        reconnects: 0,
+        session_decode_us: 120,
+        session_decode_max_us: 48,
+        native_boot_code: None,
+        steam_init_result: None,
+        phase: Some("closed".into()),
+        last_fault: None,
+        faults: Vec::new(),
+        health: Some(HealthV3 {
+            r#type: "cs2-observer-health/3",
+            channel: 1,
+            world: 1,
+            state: "ended",
+            reason: "owner-stopped".into(),
+            reconnects: 0,
+            retry_in_ms: None,
+            sdk_queue_age_us: None,
+            sdk_max_age_us: None,
+            decode_us: None,
+            decode_max_us: None,
+            committed_tick: None,
+            last_fault: None,
+        }),
+    };
+
+    let json = serde_json::to_value(report).unwrap();
+    assert!(json["health"]["decodeUs"].is_null());
+    assert!(json["health"]["decodeMaxUs"].is_null());
+    assert_eq!(json["sessionDecodeUs"], 120);
+    assert_eq!(json["sessionDecodeMaxUs"], 48);
 }
 
 #[test]
@@ -759,6 +804,8 @@ fn test_native_start_error_report_v3_fields() {
         world: 1,
         last_output_sequence: 1,
         reconnects: 0,
+        session_decode_us: 0,
+        session_decode_max_us: 0,
         native_boot_code: Some(err.boot_code),
         steam_init_result: Some(err.init_result),
         phase: Some("transport".into()),
@@ -878,6 +925,8 @@ fn test_finalize_managed_exit_decouples_report_write_from_exit_code() {
             world: 1,
             last_output_sequence: 0,
             reconnects: 0,
+            session_decode_us: 0,
+            session_decode_max_us: 0,
             native_boot_code: None,
             steam_init_result: None,
             phase: Some("closed".into()),
@@ -899,6 +948,8 @@ fn test_finalize_managed_exit_decouples_report_write_from_exit_code() {
         world: 1,
         last_output_sequence: 0,
         reconnects: 0,
+        session_decode_us: 0,
+        session_decode_max_us: 0,
         native_boot_code: None,
         steam_init_result: None,
         phase: Some("transport".into()),

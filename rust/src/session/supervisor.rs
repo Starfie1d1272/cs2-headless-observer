@@ -288,6 +288,8 @@ pub fn run_managed(args: ManagedArgs) -> Result<(), ManagedError> {
     let mut last_phase: Option<String> = None;
     let mut native_boot_code: Option<i32> = None;
     let mut steam_init_result: Option<i32> = None;
+    let mut session_decode_us = 0;
+    let mut session_decode_max_us = 0;
 
     let (mut outcome, mut reason) = loop {
         if stop_flag.load(Ordering::SeqCst) {
@@ -357,6 +359,8 @@ pub fn run_managed(args: ManagedArgs) -> Result<(), ManagedError> {
             Ok(d) => d,
             Err(e) => break ("failed", e.to_string()),
         };
+        driver.session_decode_us = session_decode_us;
+        driver.session_decode_max_us = session_decode_max_us;
 
         let exit = run_single_attempt(
             &mut driver,
@@ -371,6 +375,8 @@ pub fn run_managed(args: ManagedArgs) -> Result<(), ManagedError> {
             faults.last(),
         );
         world = driver.core.identity.world;
+        session_decode_us = driver.session_decode_us;
+        session_decode_max_us = driver.session_decode_max_us;
         driver.close();
 
         let (exit_val, reached_full, ready_ms) = match exit {
@@ -540,6 +546,8 @@ pub fn run_managed(args: ManagedArgs) -> Result<(), ManagedError> {
         world,
         last_output_sequence: final_seq,
         reconnects,
+        session_decode_us,
+        session_decode_max_us,
         native_boot_code,
         steam_init_result,
         phase: last_phase,
