@@ -23,8 +23,34 @@ pub struct PlayerIdentity {
     pub domain: &'static str,
     pub slot: usize,
     pub steam_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub user_id: Option<i32>,
     pub controller: EntityHandle,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EntityHandle, PlayerIdentity};
+
+    #[test]
+    fn missing_player_name_is_omitted_from_serialized_identity() {
+        let identity = PlayerIdentity {
+            domain: "player-controller-slot",
+            slot: 0,
+            steam_id: "76561198000000123".into(),
+            name: None,
+            user_id: Some(42),
+            controller: EntityHandle {
+                index: 1,
+                serial: 1,
+            },
+        };
+
+        let value = serde_json::to_value(identity).unwrap();
+        assert!(value.get("name").is_none());
+        assert_eq!(value["steamId"], "76561198000000123");
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -247,6 +273,7 @@ pub fn project_native_event(
                 domain: "player-controller-slot",
                 slot,
                 steam_id: sid,
+                name: stored.name.filter(|name| !name.is_empty()),
                 user_id: stored.userid.filter(|&u| u > 0),
                 controller: EntityHandle {
                     index: controller.id,

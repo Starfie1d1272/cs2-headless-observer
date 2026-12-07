@@ -22,7 +22,7 @@
 
 ## 输出通道（stdout / stderr / report.json）
 
-- **`stdout`**：UTF-8 JSONL，单条记录含换行符不超过 64 KiB。消费者须按行解析任意流分块，完整字段定义见 [JSON Schema](../schemas/managed-event.schema.json) 与[合成样例](../examples/managed-events.json)。
+- **`stdout`**：UTF-8 JSONL，单条记录含换行符不超过 64 KiB。消费者须按行解析任意流分块，完整字段定义见 [JSON Schema](../schemas/managed-event.schema.json) 与[无选手合成样例](../examples/managed-events.json)；带可选玩家昵称的记录见[示例](../examples/managed-events-with-player-name.json)。
 - **`stderr`**：纯诊断通道，周期性输出 `cs2-observer-health/3` JSONL（不参与控制）。
 - **`report.json`**：会话结束时写入 `--output` 目录，遵循 `cs2-observer-report/3`。
 
@@ -47,7 +47,7 @@
   - 退出码 `0`：`outcome="closed"`（1038 HLTV 正常停播且排空完成）或 `outcome="stopped"`（`stdin` EOF 或 `--seconds` 到期主动停止）。
   - 退出码 `1`：`outcome="failed"`（启动失败、排空超时 `output-drain-timeout` 或不可恢复错误）。
   - 退出码 `2`：CLI 参数错误。
-- 终态写入 `report.json`（`schema="cs2-observer-report/3"`），含 `outcome`、`reason`、`channel`、`world`、`lastOutputSequence`、`reconnects`、可选 `nativeBootCode` / `steamInitResult`、`phase`、`lastFault`、最近最多 8 条 `faults` 及最后一次 `health`。
+- 终态写入 `report.json`（`schema="cs2-observer-report/3"`），含 `outcome`、`reason`、`channel`、`world`、`lastOutputSequence`、`reconnects`、会话累计 `sessionDecodeUs` 与单包峰值 `sessionDecodeMaxUs`、可选 `nativeBootCode` / `steamInitResult`、`phase`、`lastFault`、最近最多 8 条 `faults` 及最后一次 `health`。`health.decodeUs` 与 `health.decodeMaxUs` 仍是每秒窗口统计。
 
 ### 回合时钟快照（`roundClock`）
 

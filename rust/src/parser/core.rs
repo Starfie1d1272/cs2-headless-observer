@@ -926,7 +926,9 @@ mod tests {
         encode_pb_bytes(7, &pack_bits(&st_bits), &mut st_ib);
         core.consume(44, &st_ib, Some(99), None);
 
-        let mut uinfo_val = vec![0x11u8];
+        let mut uinfo_val = Vec::new();
+        encode_pb_bytes(1, b"Example Player", &mut uinfo_val);
+        uinfo_val.push(0x11);
         uinfo_val.extend_from_slice(&steam.to_le_bytes());
         encode_pb_varint(3, 42, &mut uinfo_val);
         let mut ui_bits = vec![1u8, 1, 0];
@@ -1005,6 +1007,7 @@ mod tests {
         );
         let p = raw_ev.players.get("userid").unwrap().as_ref().unwrap();
         assert_eq!(p.user_id, Some(42));
+        assert_eq!(p.name.as_deref(), Some("Example Player"));
         assert_eq!(p.slot, 0);
         assert_eq!(p.controller.index, 1);
         assert_eq!(p.controller.serial, 1);
