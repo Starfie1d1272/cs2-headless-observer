@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## 4.2.0 — 2026-12-07
+
+### 兼容性增强
+
+- **补充玩家名称与会话解码统计**：`PlayerIdentity` 可选输出 `name`；终态报告累计整个会话的 `sessionDecodeUs` 与 `sessionDecodeMaxUs`，健康报告继续提供每秒窗口统计。Managed Protocol v3 与原生 ABI 4 保持不变。
+
 ## 4.0.0 — 2026-11-26
 
 ### 架构重写与简化

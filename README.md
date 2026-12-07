@@ -4,7 +4,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)](#快速开始)
 [![Protocol](https://img.shields.io/badge/managed%20protocol-v3-2EA44F)](docs/managed-interface.md)
-[![Rust](https://img.shields.io/badge/Rust-4.1.0-orange)](rust/Cargo.toml)
+[![Rust](https://img.shields.io/badge/Rust-4.2.0-orange)](rust/Cargo.toml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE-STEAMWORKS-EXCEPTION.txt)
 
 **CS2 Headless Observer** 使用合法的普通 Steam 观众身份连接获授权的 CS2 GOTV 服务器，在不启动完整游戏客户端的情况下实时接收并解码 Source 2 网络帧，向消费应用持续交付有序、可信的 JSONL 比赛事件与时间游标。

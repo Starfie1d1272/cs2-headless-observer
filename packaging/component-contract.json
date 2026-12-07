@@ -1,6 +1,6 @@
 {
   "componentId": "cs2-headless-observer",
-  "componentVersion": "4.1.0",
+  "componentVersion": "4.2.0",
   "platform": "win32-x64",
   "nativeAbi": 4,
   "managedProtocol": "cs2-observer-managed-json/3",
