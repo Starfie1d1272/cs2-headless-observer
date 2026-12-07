@@ -41,7 +41,10 @@ mod tests {
             steam_id: "76561198000000123".into(),
             name: None,
             user_id: Some(42),
-            controller: EntityHandle { index: 1, serial: 1 },
+            controller: EntityHandle {
+                index: 1,
+                serial: 1,
+            },
         };
 
         let value = serde_json::to_value(identity).unwrap();

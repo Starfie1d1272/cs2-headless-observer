@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 use std::io::Cursor;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use cs2_headless_observer::native::abi::NativeStartError;
@@ -671,6 +671,127 @@ fn test_terminal_report_keeps_session_decode_stats_when_last_window_is_empty() {
     assert!(json["health"]["decodeMaxUs"].is_null());
     assert_eq!(json["sessionDecodeUs"], 120);
     assert_eq!(json["sessionDecodeMaxUs"], 48);
+}
+
+#[test]
+fn test_session_decode_stats_accumulate_across_reconnect_attempts() {
+    let mut attempt1 =
+        ObserverDriver::new(MockPort::new(), 14191, SecretBytes::default(), 1, 0).unwrap();
+    attempt1.phase = DriverPhase::Channel;
+    let epoch = Instant::now();
+    let mut tick = Vec::new();
+    encode_pb_varint(1, 100, &mut tick);
+    attempt1
+        .port
+        .push_packet(pack_reliable_msgs(&[(4, tick)], 100), true);
+    attempt1.step(0).unwrap();
+
+    let stop_attempt1 = AtomicBool::new(false);
+    let mut sink = SyncJsonlSink::new(Vec::<u8>::new());
+    let mut health = None;
+    let attempt1_exit = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            stop_attempt1.store(true, Ordering::SeqCst);
+        });
+        run_single_attempt(
+            &mut attempt1,
+            &mut sink,
+            None,
+            &stop_attempt1,
+            None,
+            &epoch,
+            &mut health,
+            0,
+            false,
+            None,
+        )
+        .unwrap()
+    });
+    assert!(matches!(attempt1_exit, AttemptExit::OwnerStopped { .. }));
+    let attempt1_health = health
+        .as_ref()
+        .expect("attempt 1 should refresh its health window");
+    assert!(attempt1_health.decode_us.is_some());
+    assert_eq!(attempt1_health.decode_us, Some(attempt1.session_decode_us));
+    assert_eq!(
+        attempt1_health.decode_max_us,
+        Some(attempt1.session_decode_max_us)
+    );
+    let attempt1_session_decode_us = attempt1.session_decode_us;
+    let attempt1_session_decode_max_us = attempt1.session_decode_max_us;
+
+    // Match the supervisor handoff into the newly constructed driver after reconnect.
+    let mut attempt2 =
+        ObserverDriver::new(MockPort::new(), 14191, SecretBytes::default(), 2, 0).unwrap();
+    attempt2.phase = DriverPhase::Channel;
+    let epoch = Instant::now();
+    attempt2.session_decode_us = attempt1.session_decode_us;
+    attempt2.session_decode_max_us = attempt1.session_decode_max_us;
+    let mut tick = Vec::new();
+    encode_pb_varint(1, 200, &mut tick);
+    attempt2
+        .port
+        .push_packet(pack_reliable_msgs(&[(4, tick)], 200), true);
+    attempt2.step(0).unwrap();
+    let attempt2_decode_us = attempt2.window_decode_us;
+    let attempt2_decode_max_us = attempt2.window_max_decode_us.unwrap();
+    assert!(attempt2_decode_us > 0);
+
+    let stop_attempt2 = AtomicBool::new(false);
+    let attempt2_exit = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(1100));
+            stop_attempt2.store(true, Ordering::SeqCst);
+        });
+        run_single_attempt(
+            &mut attempt2,
+            &mut sink,
+            None,
+            &stop_attempt2,
+            None,
+            &epoch,
+            &mut health,
+            1,
+            true,
+            None,
+        )
+        .unwrap()
+    });
+    assert!(matches!(attempt2_exit, AttemptExit::OwnerStopped { .. }));
+    let attempt2_window = health
+        .as_ref()
+        .expect("attempt 2 should refresh its health windows");
+    assert_eq!(attempt2_window.decode_us, None);
+    assert_eq!(attempt2_window.decode_max_us, None);
+    let report = ReportV3 {
+        schema: "cs2-observer-report/3",
+        outcome: "stopped",
+        reason: "owner-stopped".into(),
+        channel: 2,
+        world: attempt2.core.identity.world,
+        last_output_sequence: 0,
+        reconnects: 1,
+        session_decode_us: attempt2.session_decode_us,
+        session_decode_max_us: attempt2.session_decode_max_us,
+        native_boot_code: None,
+        steam_init_result: None,
+        phase: Some(attempt2.phase.as_str().into()),
+        last_fault: None,
+        faults: Vec::new(),
+        health,
+    };
+    let report_json = serde_json::to_value(report).unwrap();
+    assert_eq!(
+        report_json["sessionDecodeUs"],
+        attempt1_session_decode_us + attempt2_decode_us
+    );
+    assert_eq!(
+        report_json["sessionDecodeMaxUs"],
+        attempt1_session_decode_max_us.max(attempt2_decode_max_us)
+    );
+    assert!(report_json["health"]["decodeUs"].is_null());
+    assert!(report_json["health"]["decodeMaxUs"].is_null());
 }
 
 #[test]
