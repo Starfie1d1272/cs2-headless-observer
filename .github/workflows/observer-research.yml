@@ -133,4 +133,4 @@ jobs:
         run: |
           $files = @(Get-ChildItem -Path 'dist' -Filter 'cs2-headless-observer-*.zip' | ForEach-Object { $_.FullName })
           $files += (Resolve-Path 'dist/SHA256SUMS.txt').Path
-          gh release create $env:GITHUB_REF_NAME @files --title $env:GITHUB_REF_NAME --generate-notes
+          gh release create $env:GITHUB_REF_NAME @files --repo $env:GITHUB_REPOSITORY --title $env:GITHUB_REF_NAME --generate-notes
