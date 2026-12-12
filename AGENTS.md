@@ -4,10 +4,7 @@
 
 ## 开发前核对
 
-1. **开发前先核对开放 Issue**：动手前检查与当前任务相关的开放 GitHub Issue，避免重复建设或破坏已有边界：
-   - **#1** 授权 GOTV 实机在线验证与兼容性门禁
-   - **#52** 持续性能、资源成本与长期运行治理（仅由真实 profiling / 实测数据驱动，不做预防性重写）
-   - **#53** CS2 Host、协议演进与兼容性维护
+1. **开发前先核对开放 Issue**：动手前检查与当前任务相关的开放 GitHub Issue，避免重复建设或破坏已有边界。当前无长期开放的治理主题（原 #1 授权在线验证、#52 性能治理、#53 协议兼容维护均已结案）；新问题按具体 host / 协议 / 性能变化另开单，不把长期主题变成永不关闭的泛化重构。
 2. **Rust 单 Crate 4 模块架构（v4.0）**：核心实现位于 `rust/`（`cs2-headless-observer`），拆分为 4 个职责明确的模块，无子进程解析 worker 或内部 IPC：
    - **`rust/src/wire/`**：位流读取、LZ4/Snappy/Valve LZSS 解压、Protobuf 解码、GOTV 帧通道（`channel.rs`）与 Auth2/Auth3 握手（`handshake.rs`）。
    - **`rust/src/parser/`**：Source 2 schema（`schema.rs` / `schema_profile.rs`）、字段路径（`field_paths.rs`）、字符串表（`string_tables.rs`）、实体快照状态（`packet_entities.rs` / `entity_fields.rs`）、事件投影（`projection.rs`）与解码核心（`core.rs`）。
