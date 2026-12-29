@@ -23,7 +23,7 @@
 | 单次连接握手、Signon 与 ACK | `rust/src/session/driver.rs`、`rust/src/wire/handshake.rs`、`rust/src/wire/channel.rs` | [传输](docs/protocol/TRANSPORT-CONTRACT.md)、[恢复](docs/protocol/RECOVERY-CONTRACT.md) |
 | 实体快照与事件投影 | `rust/src/parser/core.rs`、`rust/src/parser/packet_entities.rs`、`rust/src/parser/projection.rs` | [事件生命周期](docs/protocol/EVENT-LIFECYCLE-CONTRACT.md)、[世界生命周期](docs/protocol/WORLD-LIFECYCLE-CONTRACT.md) |
 | 认证、密码与原生桥 | `native/sdk_host.cpp`、`native/steam_bridge.hpp`、`rust/src/native/abi.rs`、`rust/src/native/password.rs` | [组件分发](docs/component-distribution.md) |
-| 构建、打包与发版 | `rust/Cargo.toml`、`tools/build_native.py`、`.github/workflows/observer-rust.yml`、`.github/workflows/observer-research.yml` | [构建](docs/build.md)、[验证](docs/verification.md) |
+| 构建、打包与发版 | `rust/Cargo.toml`、`tools/build_native.py`、`.github/workflows/observer-rust.yml` | [构建](docs/build.md)、[验证](docs/verification.md) |
 
 ## 版本标识
 
